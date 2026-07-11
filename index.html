@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>ARCADE — Hub de Jogos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #0A0E17;
+    --panel: #121A2C;
+    --panel-2: #182238;
+    --cyan: #00E5FF;
+    --magenta: #FF2E63;
+    --text-hi: #EAF2FF;
+    --text-mid: #9BAAC9;
+    --text-low: #5A6889;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    background: var(--void);
+    color: var(--text-hi);
+    font-family: 'Manrope', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* scanline / grain overlay */
+  body::before{
+    content:'';
+    position: fixed; inset:0;
+    pointer-events: none;
+    z-index: 100;
+    background: repeating-linear-gradient(
+      0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px,
+      transparent 1px, transparent 3px
+    );
+    mix-blend-mode: overlay;
+  }
+
+  /* ---------- HEADER / MARQUEE ---------- */
+  .ticker-wrap{
+    background: var(--panel);
+    border-bottom: 1px solid rgba(0,229,255,0.15);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 8px 0;
+  }
+  .ticker{
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    animation: scroll-left 22s linear infinite;
+  }
+  .ticker span{ margin-right: 3rem; }
+  @keyframes scroll-left{
+    0%{ transform: translateX(0); }
+    100%{ transform: translateX(-50%); }
+  }
+
+  header.hero{
+    position: relative;
+    padding: 6rem 6vw 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    isolation: isolate;
+  }
+
+  header.hero::after{
+    content:'';
+    position:absolute;
+    top:0; right:-10%;
+    width: 60%; height: 100%;
+    background: radial-gradient(ellipse at top right, rgba(0,229,255,0.10), transparent 60%);
+    z-index:-1;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--magenta);
+    margin-bottom: 1.4rem;
+  }
+
+  h1.title{
+    font-family:'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.6rem, 9vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    transform: skewX(-4deg);
+    text-transform: uppercase;
+  }
+  h1.title .accent{
+    color: var(--void);
+    -webkit-text-stroke: 2px var(--cyan);
+  }
+
+  .subtitle{
+    margin-top: 1.6rem;
+    max-width: 46ch;
+    color: var(--text-mid);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .hero-meta{
+    margin-top: 2.6rem;
+    display:flex;
+    gap: 2.4rem;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-low);
+  }
+  .hero-meta strong{ color: var(--cyan); display:block; font-size:1.4rem; font-family:'Unbounded', sans-serif; }
+
+  /* ---------- GRID ---------- */
+  main{ padding: 2rem 6vw 6rem; }
+
+  .section-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: var(--text-low);
+    margin-bottom: 1.6rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.6rem;
+  }
+
+  .card{
+    position: relative;
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 1.8rem 1.6rem;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    clip-path: polygon(0 0, 100% 0, 100% 92%, 92% 100%, 0 100%);
+  }
+
+  .card::before{
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(255,46,99,0.06));
+    opacity:0;
+    transition: opacity 0.25s ease;
+  }
+
+  .card:hover{
+    transform: translateY(-4px);
+    border-color: rgba(0,229,255,0.4);
+  }
+  .card:hover::before{ opacity:1; }
+
+  .card:hover .card-title{ animation: glitch 0.35s steps(2) 1; }
+  @keyframes glitch{
+    0%{ transform: translate(0,0); }
+    25%{ transform: translate(-2px, 1px); text-shadow: 2px 0 var(--magenta); }
+    50%{ transform: translate(2px,-1px); text-shadow: -2px 0 var(--cyan); }
+    75%{ transform: translate(-1px,0); }
+    100%{ transform: translate(0,0); text-shadow:none; }
+  }
+
+  .card-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--magenta);
+    margin-bottom: 0.9rem;
+    display:block;
+  }
+
+  .card-title{
+    font-family:'Unbounded', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+    letter-spacing: -0.01em;
+  }
+
+  .card-desc{
+    color: var(--text-mid);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1.6rem;
+  }
+
+  .card-play{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+    display:flex;
+    align-items:center;
+    gap: 0.5rem;
+  }
+  .card-play::after{ content:'→'; transition: transform 0.2s ease; }
+  .card:hover .card-play::after{ transform: translateX(4px); }
+
+  /* empty slot card */
+  .card.empty{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-style: dashed;
+    border-color: rgba(255,255,255,0.12);
+    color: var(--text-low);
+    cursor: default;
+  }
+  .card.empty:hover{ transform:none; border-color: rgba(255,255,255,0.12); }
+  .card.empty::before{ display:none; }
+  .card.empty .plus{
+    font-family:'Unbounded', sans-serif;
+    font-size: 1.8rem;
+    color: var(--text-low);
+  }
+
+  /* ---------- MODAL / PLAYER ---------- */
+  .player-overlay{
+    position: fixed; inset:0;
+    background: rgba(6,9,16,0.92);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding: 2vh 2vw;
+  }
+  .player-overlay.open{ display:flex; }
+
+  .player-frame{
+    width:100%;
+    max-width: 960px;
+    height: 90vh;
+    background: var(--panel);
+    border: 1px solid rgba(0,229,255,0.3);
+    display:flex;
+    flex-direction: column;
+  }
+
+  .player-bar{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    padding: 0.9rem 1.4rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-mid);
+  }
+  .player-close{
+    background:none; border:none;
+    color: var(--text-hi);
+    font-size: 1rem;
+    cursor:pointer;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .player-close:hover{ color: var(--magenta); }
+
+  .player-body{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color: var(--text-low);
+    font-size: 0.9rem;
+    text-align:center;
+    padding: 2rem;
+  }
+  .player-body iframe{ width:100%; height:100%; border:none; }
+
+  footer{
+    padding: 2.4rem 6vw 3rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    color: var(--text-low);
+    font-family:'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    display:flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  @media (max-width: 640px){
+    header.hero{ padding: 4rem 6vw 3rem; }
+    .hero-meta{ gap: 1.4rem; flex-wrap: wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .ticker{ animation: none; }
+    .card:hover .card-title{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span>PLATAFORMA_01 // ONLINE</span>
+      <span>SHMUP_TOUHOU // ONLINE</span>
+      <span>NOVO_PROJETO // EM BREVE</span>
+      <span>PLATAFORMA_01 // ONLINE</span>
+      <span>SHMUP_TOUHOU // ONLINE</span>
+      <span>NOVO_PROJETO // EM BREVE</span>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">HUB PESSOAL DE JOGOS</div>
+    <h1 class="title">MEU<br><span class="accent">ARCADE</span></h1>
+    <p class="subtitle">Todo jogo que eu construo mora aqui. Sem loja, sem review, sem fila de download — só abrir e jogar.</p>
+    <div class="hero-meta">
+      <div><strong>02</strong>jogos publicados</div>
+      <div><strong>100%</strong>navegador, sem instalar</div>
+      <div><strong>∞</strong>em construção</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="section-label">CATÁLOGO</div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <footer>
+    <span>ARCADE — feito e jogado no navegador</span>
+    <span>catálogo atualizado por você, um jogo de cada vez</span>
+  </footer>
+
+  <div class="player-overlay" id="playerOverlay">
+    <div class="player-frame">
+      <div class="player-bar">
+        <span id="playerTitle">JOGO</span>
+        <button class="player-close" id="closeBtn">FECHAR ✕</button>
+      </div>
+      <div class="player-body" id="playerBody"></div>
+    </div>
+  </div>
+
+<script>
+  // ---------------------------------------------------------------
+  // CATÁLOGO DE JOGOS
+  // Para adicionar um jogo novo, só acrescente um objeto aqui.
+  // "src": caminho/URL do arquivo HTML do jogo (ex: "jogos/platformer.html")
+  // Se "src" for null, o card mostra um aviso de "em breve".
+  // ---------------------------------------------------------------
+  const jogos = [
+    {
+      tag: "PLATAFORMER // PIXEL ART",
+      titulo: "Corredor Pixelado",
+      desc: "Plataforma mobile-friendly com coyote time, jump buffering e controles touch.",
+      src: "jogos/platformer.html" // coloque o arquivo do jogo dentro da pasta jogos/ com esse nome
+    },
+    {
+      tag: "SHMUP // BULLET HELL",
+      titulo: "Sakura Fúria",
+      desc: "Shoot'em up inspirado em Touhou, com tipos de inimigos, partículas e sistema de fases.",
+      src: "jogos/touhou.html" // coloque o arquivo do jogo dentro da pasta jogos/ com esse nome
+    }
+  ];
+
+  const grid = document.getElementById('grid');
+
+  jogos.forEach((jogo) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <span class="card-tag">${jogo.tag}</span>
+      <div class="card-title">${jogo.titulo}</div>
+      <p class="card-desc">${jogo.desc}</p>
+      <div class="card-play">JOGAR AGORA</div>
+    `;
+    card.addEventListener('click', () => abrirJogo(jogo));
+    grid.appendChild(card);
+  });
+
+  // card vazio, indicando espaço pro próximo jogo
+  const emptyCard = document.createElement('div');
+  emptyCard.className = 'card empty';
+  emptyCard.innerHTML = `<span class="plus">+ próximo jogo</span>`;
+  grid.appendChild(emptyCard);
+
+  const overlay = document.getElementById('playerOverlay');
+  const playerTitle = document.getElementById('playerTitle');
+  const playerBody = document.getElementById('playerBody');
+  const closeBtn = document.getElementById('closeBtn');
+
+  function abrirJogo(jogo){
+    playerTitle.textContent = jogo.titulo.toUpperCase();
+    if (jogo.src){
+      playerBody.innerHTML = `<iframe src="${jogo.src}"></iframe>`;
+    } else {
+      playerBody.innerHTML = `Esse é um slot de exemplo.<br><br>
+        Para ativar, troque "src: null" por o caminho do arquivo HTML
+        do seu jogo dentro do array "jogos" no código.`;
+    }
+    overlay.classList.add('open');
+  }
+
+  closeBtn.addEventListener('click', () => {
+    overlay.classList.remove('open');
+    playerBody.innerHTML = '';
+  });
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay){
+      overlay.classList.remove('open');
+      playerBody.innerHTML = '';
+    }
+  });
+</script>
+
+</body>
+</html>
